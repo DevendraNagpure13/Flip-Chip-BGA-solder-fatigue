@@ -1,0 +1,265 @@
+{
+  "_units": "SI: m, Pa, K (temperatures in degC)",
+  "_coords": "2D plane strain, half symmetry: x = 0 is the package centre, x >= 0 runs outward along the cut; y = 0 is the PCB bottom.",
+  "geometry": {
+    "cut": "diagonal",
+    "_cut_note": "diagonal = section through the package corner (largest DNP): every plan-view position (die, substrate, PCB, ball and bump centres, fillet, lid) is scaled by sqrt(2); diameters, pad widths and thicknesses are not. edge_row = section along an edge row of balls (scale 1).",
+    "pcb": {
+      "thick": 0.0016,
+      "overhang": 0.01,
+      "n_thru": 6,
+      "material": "FR4"
+    },
+    "bga": {
+      "n_per_row": 34,
+      "pitch": 0.001,
+      "ball_diam": 0.0006,
+      "pad_diam": 0.0005,
+      "standoff": 0.00045,
+      "pads": true,
+      "pad_thick": 3.5e-05,
+      "pad_material": "Cu",
+      "material": "SAC305",
+      "_note": "n_per_row = full row (even, so no ball sits on the symmetry plane). standoff = substrate bottom to PCB top; with pads on, the solder height is standoff - 2*pad_thick. Ball = barrel through the pad edges with maximum diameter ball_diam."
+    },
+    "substrate": {
+      "size": 0.035,
+      "thick": 0.001,
+      "n_thru": 6,
+      "material": "Substrate"
+    },
+    "c4": {
+      "n_per_row": 50,
+      "pitch": 0.0002,
+      "bump_diam": 0.0001,
+      "pad_diam": 7e-05,
+      "height": 7.5e-05,
+      "n_explicit": 3,
+      "material": "SAC305",
+      "_note": "Only the outer n_explicit bumps are meshed. The rest of the bump layer under the die is one homogenised layer (C4_HOMOG, rule of mixtures from the 3D bump area fraction). W3 submodels the corner bump."
+    },
+    "underfill": {
+      "enabled": true,
+      "material": "Underfill",
+      "fillet_length": 0.0005,
+      "fillet_height": 0.0004,
+      "_note": "fillet = triangle from the die side (fillet_height above the bump layer) to the substrate (fillet_length past the die edge). Set fillet_length 0 for no fillet."
+    },
+    "die": {
+      "size": 0.01,
+      "thick": 0.00075,
+      "n_thru": 6,
+      "material": "Si"
+    },
+    "lid": {
+      "enabled": false,
+      "plate_thick": 0.0015,
+      "edge_margin": 0.001,
+      "foot_width": 0.002,
+      "tim_thick": 7.5e-05,
+      "adhesive_thick": 0.0001,
+      "material": "Cu_lid",
+      "tim_material": "TIM_polymer",
+      "adhesive_material": "Adhesive_silicone",
+      "n_thru_plate": 4,
+      "n_thru_tim": 2,
+      "n_thru_adhesive": 2,
+      "n_thru_foot": 4,
+      "_note": "Baseline is bare die (enabled false). Lid = top plate over the whole lid footprint plus a foot ring at its outer edge, glued to the substrate by the adhesive ring; TIM1 between die and plate. edge_margin = substrate edge to lid outer edge."
+    }
+  },
+  "mesh": {
+    "size_x": 0.00025,
+    "n_ball_x": 8,
+    "n_ball_y": 8,
+    "n_pad_thru": 2,
+    "n_c4_x": 6,
+    "n_c4_y": 6,
+    "_note": "size_x = element length along x away from joints. Joint contact faces get n_*_x elements, ball/bump sides n_*_y. Every count is multiplied by mesh_refine."
+  },
+  "mesh_refine": 1.0,
+  "use_orthotropic": false,
+  "_ortho_note": "false = isotropic first pass (E, nu, alpha). true = materials with an 'ortho' block use it: in = in-plane (x and out-of-plane z), thru = through-thickness (y). W1 baseline is isotropic.",
+  "materials": {
+    "Si": {
+      "E": 130000000000.0,
+      "nu": 0.28,
+      "alpha": 2.6e-06,
+      "_source": "isotropic approximation; E and nu for the [100] direction, Hopcroft et al., J. MEMS 19 (2010) 229. alpha: room-temperature value, Okada & Tokumaru, J. Appl. Phys. 56 (1984) 314."
+    },
+    "SAC305": {
+      "E": 50000000000.0,
+      "nu": 0.36,
+      "alpha": 2.1e-05,
+      "plastic": [
+        [
+          35000000.0,
+          0.0,
+          25
+        ],
+        [
+          45000000.0,
+          0.02,
+          25
+        ],
+        [
+          50000000.0,
+          0.1,
+          25
+        ],
+        [
+          18000000.0,
+          0.0,
+          125
+        ],
+        [
+          24000000.0,
+          0.02,
+          125
+        ],
+        [
+          27000000.0,
+          0.1,
+          125
+        ]
+      ],
+      "creep_hyperbolic_sine": [
+        277984.0,
+        2.447e-08,
+        6.41,
+        54200.0,
+        8.314
+      ],
+      "_source": "copied from the SiC project params.json (creep: Schubert et al., ECTC 2003). Elastic only in W1; creep comes in W2."
+    },
+    "Cu": {
+      "E": 120000000000.0,
+      "nu": 0.34,
+      "alpha": 1.7e-05,
+      "plastic": [
+        [
+          70000000.0,
+          0.0,
+          25
+        ],
+        [
+          150000000.0,
+          0.02,
+          25
+        ],
+        [
+          200000000.0,
+          0.1,
+          25
+        ],
+        [
+          60000000.0,
+          0.0,
+          150
+        ],
+        [
+          130000000.0,
+          0.02,
+          150
+        ],
+        [
+          175000000.0,
+          0.1,
+          150
+        ]
+      ],
+      "_source": "copied from the SiC project params.json (plastic curve is a placeholder). Elastic only in W1."
+    },
+    "Underfill": {
+      "E": 8000000000.0,
+      "nu": 0.35,
+      "alpha": 3e-05,
+      "tg_C": 120.0,
+      "above_tg": {
+        "E": 300000000.0,
+        "alpha": 9e-05
+      },
+      "_source": "PLACEHOLDER: typical filled capillary underfill datasheet range. W1 uses the below-Tg values; the Tg switch is used from W2. Replace with a real datasheet."
+    },
+    "Substrate": {
+      "E": 22000000000.0,
+      "nu": 0.3,
+      "alpha": 1.7e-05,
+      "ortho": {
+        "E_in": 22000000000.0,
+        "E_thru": 10000000000.0,
+        "nu_in": 0.3,
+        "nu_in_thru": 0.3,
+        "G_thru": 4000000000.0,
+        "alpha_in": 1.7e-05,
+        "alpha_thru": 6e-05
+      },
+      "_source": "PLACEHOLDER: organic build-up substrate (core + build-up layers + Cu), effective values from typical FCBGA modelling papers. Replace with supplier data."
+    },
+    "FR4": {
+      "E": 20000000000.0,
+      "nu": 0.28,
+      "alpha": 1.5e-05,
+      "ortho": {
+        "E_in": 20000000000.0,
+        "E_thru": 9000000000.0,
+        "nu_in": 0.14,
+        "nu_in_thru": 0.28,
+        "G_thru": 3000000000.0,
+        "alpha_in": 1.5e-05,
+        "alpha_thru": 6.5e-05
+      },
+      "_source": "PLACEHOLDER: FR-4 board with Cu planes, typical laminate datasheet range (in-plane 15-17 ppm/K)."
+    },
+    "Cu_lid": {
+      "E": 117000000000.0,
+      "nu": 0.34,
+      "alpha": 1.7e-05,
+      "_source": "PLACEHOLDER: Ni-plated Cu lid, elastic."
+    },
+    "TIM_polymer": {
+      "E": 300000000.0,
+      "nu": 0.4,
+      "alpha": 0.00015,
+      "_source": "PLACEHOLDER: polymer TIM1 (E of order 0.1-1 GPa)."
+    },
+    "Adhesive_silicone": {
+      "E": 10000000.0,
+      "nu": 0.45,
+      "alpha": 0.00025,
+      "_source": "PLACEHOLDER: soft silicone lid sealant."
+    },
+    "Adhesive_epoxy": {
+      "E": 2000000000.0,
+      "nu": 0.35,
+      "alpha": 6e-05,
+      "_source": "PLACEHOLDER: stiff epoxy lid adhesive (W5 variant)."
+    }
+  },
+  "w1": {
+    "mode": "full",
+    "_mode": "full = elastic package on PCB, uniform dT. bilayer_die / bilayer_lid = VALIDATION strips (die or lid plate bonded on substrate, both validation_width wide), compare with python beam_check.py. free_expansion = full geometry, every part made of free_expansion_material: in-plane stresses must be ~0.",
+    "T_stress_free_C": 25.0,
+    "dT_K": -100.0,
+    "validation_width_m": 0.035,
+    "validation_mesh_x_m": 0.00025,
+    "free_expansion_material": "Cu",
+    "abaqus_cmd": "abaqus"
+  },
+  "profile": {
+    "_note": "Used from W2. JEDEC JESD22-A104 condition G: -40 <-> 125 C, 15 min ramps and 15 min dwells (1 cycle/h). Second profile for the W4 acceleration check: 0 <-> 100 C (IPC-9701 TC1 style).",
+    "name": "JEDEC_G",
+    "T_low_C": -40.0,
+    "T_high_C": 125.0,
+    "ramp_s": 900.0,
+    "dwell_s": 900.0,
+    "n_cycles": 4,
+    "alt": {
+      "name": "TC1",
+      "T_low_C": 0.0,
+      "T_high_C": 100.0,
+      "ramp_s": 600.0,
+      "dwell_s": 600.0
+    }
+  }
+}
